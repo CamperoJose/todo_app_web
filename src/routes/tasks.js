@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { validateTask } from '../validation.js';
 
 export function tasksRouter(store) {
   const router = Router();
@@ -14,21 +15,16 @@ export function tasksRouter(store) {
   });
 
   router.post('/', async (req, res) => {
-    const { title, description } = req.body ?? {};
-    if (!title) {
-      return res.status(400).json({ error: 'El título es obligatorio' });
-    }
-    res.status(201).json(await store.create({ title, description }));
+    const { error, values } = validateTask(req.body);
+    if (error) return res.status(400).json({ error });
+    res.status(201).json(await store.create(values));
   });
 
   router.patch('/:id', async (req, res) => {
-    const { title, description, completed } = req.body ?? {};
-    const changes = {};
-    if (title !== undefined) changes.title = title;
-    if (description !== undefined) changes.description = description;
-    if (completed !== undefined) changes.completed = completed;
+    const { error, values } = validateTask(req.body, { partial: true });
+    if (error) return res.status(400).json({ error });
 
-    const task = await store.update(req.params.id, changes);
+    const task = await store.update(req.params.id, values);
     if (!task) return res.status(404).json({ error: 'Tarea no encontrada' });
     res.json(task);
   });

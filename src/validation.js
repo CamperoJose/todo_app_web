@@ -1,0 +1,41 @@
+const TITLE_MAX = 120;
+const DESCRIPTION_MAX = 500;
+
+// Devuelve los campos permitidos ya normalizados, o un mensaje de error.
+export function validateTask(body, { partial = false } = {}) {
+  const { title, description, completed } = body ?? {};
+  const values = {};
+
+  if (title !== undefined || !partial) {
+    if (typeof title !== 'string' || !title.trim()) {
+      return { error: 'El título es obligatorio' };
+    }
+    values.title = title.trim();
+    if (values.title.length > TITLE_MAX) {
+      return { error: `El título no puede superar los ${TITLE_MAX} caracteres` };
+    }
+  }
+
+  if (description !== undefined) {
+    if (typeof description !== 'string') {
+      return { error: 'La descripción debe ser un texto' };
+    }
+    values.description = description.trim();
+    if (values.description.length > DESCRIPTION_MAX) {
+      return { error: `La descripción no puede superar los ${DESCRIPTION_MAX} caracteres` };
+    }
+  }
+
+  if (partial && completed !== undefined) {
+    if (typeof completed !== 'boolean') {
+      return { error: 'El estado debe ser verdadero o falso' };
+    }
+    values.completed = completed;
+  }
+
+  if (partial && Object.keys(values).length === 0) {
+    return { error: 'No se enviaron cambios' };
+  }
+
+  return { values };
+}
