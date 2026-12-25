@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mis tareas</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Mis tareas</h1>
+        <p id="summary" aria-live="polite"></p>
+      </header>
+
+      <form id="task-form">
+        <label for="title">Nueva tarea</label>
+        <input id="title" name="title" maxlength="120" placeholder="¿Qué tienes que hacer?" required />
+        <label for="description">Descripción (opcional)</label>
+        <textarea id="description" name="description" maxlength="500" rows="2"></textarea>
+        <button type="submit">Agregar tarea</button>
+      </form>
+
+      <p id="message" role="alert" hidden></p>
+      <ul id="task-list"></ul>
+      <p id="empty" hidden>No tienes tareas. Agrega la primera.</p>
+    </main>
+
+    <template id="task-template">
+      <li class="task">
+        <label>
+          <input type="checkbox" class="task-check" />
+          <span>
+            <strong class="task-title"></strong>
+            <small class="task-description"></small>
+          </span>
+        </label>
+        <button type="button" class="task-delete">Eliminar</button>
+      </li>
+    </template>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

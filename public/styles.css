@@ -1,0 +1,137 @@
+:root {
+  --bg: #f4f5f1;
+  --surface: #ffffff;
+  --text: #20302b;
+  --muted: #64716c;
+  --border: #d8ddd8;
+  --accent: #1f6f5c;
+  --danger: #b03a2e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 48px 20px;
+}
+
+h1 {
+  margin: 0;
+}
+
+header p,
+#empty {
+  margin: 4px 0 24px;
+  color: var(--muted);
+}
+
+form {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+form label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+input:not([type='checkbox']),
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+
+button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#task-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.task {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.task label {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.task-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
+.task-title,
+.task-description {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.task-description {
+  color: var(--muted);
+}
+
+.task.completed .task-title {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.task-delete {
+  padding: 4px 8px;
+  background: transparent;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+#message {
+  color: var(--danger);
+}
