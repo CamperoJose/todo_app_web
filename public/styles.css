@@ -50,7 +50,14 @@ form label {
   font-weight: 600;
 }
 
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
 input:not([type='checkbox']),
+select,
 textarea {
   width: 100%;
   padding: 10px 12px;
@@ -111,13 +118,20 @@ button {
 }
 
 .task-title,
-.task-description {
+.task-description,
+.task-details {
   display: block;
   overflow-wrap: anywhere;
 }
 
-.task-description {
+.task-description,
+.task-details {
   color: var(--muted);
+}
+
+.task.overdue .task-details {
+  color: var(--danger);
+  font-weight: 600;
 }
 
 .task.completed .task-title {

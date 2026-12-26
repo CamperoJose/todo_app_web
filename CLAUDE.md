@@ -26,7 +26,7 @@ Node.js 20.11 o superior, módulos ES y Express 5. El frontend es HTML, CSS y Ja
 - `public/`: interfaz web. `app.js` consume la API y dibuja la lista.
 - `test/`: pruebas con `node:test` que levantan la aplicación en un puerto libre.
 
-Una tarea tiene `id`, `title`, `description`, `completed`, `createdAt` y `updatedAt`.
+Una tarea tiene `id`, `title`, `description`, `priority`, `dueDate`, `completed`, `createdAt` y `updatedAt`.
 
 ## Convenciones
 

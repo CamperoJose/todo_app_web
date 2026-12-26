@@ -18,6 +18,20 @@
         <input id="title" name="title" maxlength="120" placeholder="¿Qué tienes que hacer?" required />
         <label for="description">Descripción (opcional)</label>
         <textarea id="description" name="description" maxlength="500" rows="2"></textarea>
+        <div class="form-row">
+          <div>
+            <label for="priority">Prioridad</label>
+            <select id="priority" name="priority">
+              <option value="baja">Baja</option>
+              <option value="media" selected>Media</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+          <div>
+            <label for="dueDate">Fecha de vencimiento (opcional)</label>
+            <input id="dueDate" name="dueDate" type="date" />
+          </div>
+        </div>
         <button type="submit">Agregar tarea</button>
       </form>
 
@@ -33,6 +47,7 @@
           <span>
             <strong class="task-title"></strong>
             <small class="task-description"></small>
+            <small class="task-details"></small>
           </span>
         </label>
         <button type="button" class="task-delete">Eliminar</button>

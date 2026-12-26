@@ -1,3 +1,5 @@
+import { describeDetails, isOverdue } from './task-details.js';
+
 const form = document.querySelector('#task-form');
 const list = document.querySelector('#task-list');
 const template = document.querySelector('#task-template');
@@ -43,8 +45,10 @@ function renderTask(task) {
   const remove = item.querySelector('.task-delete');
 
   item.classList.toggle('completed', task.completed);
+  item.classList.toggle('overdue', isOverdue(task));
   item.querySelector('.task-title').textContent = task.title;
   item.querySelector('.task-description').textContent = task.description;
+  item.querySelector('.task-details').textContent = describeDetails(task);
   check.checked = task.completed;
   remove.setAttribute('aria-label', `Eliminar ${task.title}`);
 
@@ -72,6 +76,8 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   run(async () => {
     const data = Object.fromEntries(new FormData(form));
+    if (!data.dueDate) delete data.dueDate;
+    console.log('datos del formulario', data);
     tasks.push(await api('', { method: 'POST', body: JSON.stringify(data) }));
     form.reset();
     form.elements.title.focus();

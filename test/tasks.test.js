@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
 import { createApp } from '../src/app.js';
 import { TaskStore } from '../src/store.js';
+import { describeDetails, isOverdue } from '../public/task-details.js';
 
 let directory;
 let file;
@@ -80,4 +81,64 @@ test('elimina una tarea', async () => {
 test('responde 404 si la tarea no existe', async () => {
   assert.equal((await send('PATCH', '/no-existe', { completed: true })).status, 404);
   assert.equal((await send('DELETE', '/no-existe')).status, 404);
+});
+
+test('usa prioridad media y ninguna fecha si no se envían', async () => {
+  const task = await (await send('POST', '', { title: 'Leer' })).json();
+
+  assert.equal(task.priority, 'media');
+  assert.equal(task.dueDate, null);
+});
+
+test('guarda la prioridad y la fecha, y permite modificarlas', async () => {
+  const created = await (
+    await send('POST', '', { title: 'Leer', priority: 'alta', dueDate: '2028-02-29' })
+  ).json();
+  assert.equal(created.priority, 'alta');
+  assert.equal(created.dueDate, '2028-02-29');
+
+  const response = await send('PATCH', `/${created.id}`, { priority: 'baja', dueDate: null });
+  assert.equal(response.status, 200);
+
+  const [saved] = (await new TaskStore(file).load()).list();
+  assert.equal(saved.priority, 'baja');
+  assert.equal(saved.dueDate, null);
+});
+
+test('rechaza prioridades y fechas no válidas', async () => {
+  const task = await (await send('POST', '', { title: 'Leer' })).json();
+
+  for (const change of [
+    { priority: 'urgente' },
+    { priority: null },
+    { dueDate: '2026-02-30' },
+    { dueDate: '30/12/2026' },
+    { dueDate: '' },
+  ]) {
+    const created = await send('POST', '', { title: 'Otra', ...change });
+    assert.equal(created.status, 400);
+    assert.ok((await created.json()).error);
+    assert.equal((await send('PATCH', `/${task.id}`, change)).status, 400);
+  }
+});
+
+test('las tareas anteriores se cargan con prioridad media', async () => {
+  const oldFile = join(directory, 'anteriores.json');
+  await writeFile(oldFile, JSON.stringify([{ id: '1', title: 'Antigua', completed: false }]));
+
+  const [task] = (await new TaskStore(oldFile).load()).list();
+  assert.equal(task.priority, 'media');
+  assert.equal(describeDetails(task), 'Prioridad: Media');
+});
+
+test('solo las tareas pendientes con fecha pasada están vencidas', () => {
+  const task = { priority: 'alta', dueDate: '2026-12-24', completed: false };
+
+  assert.equal(isOverdue(task, '2026-12-25'), true);
+  assert.equal(isOverdue(task, '2026-12-24'), false);
+  assert.equal(isOverdue({ ...task, completed: true }, '2026-12-25'), false);
+  assert.equal(
+    describeDetails(task, '2026-12-25'),
+    'Prioridad: Alta · Vence: 24/12/2026 · Vencida',
+  );
 });

@@ -26,9 +26,11 @@ La aplicación queda disponible en http://localhost:3000.
 |---|---|---|
 | GET | `/api/tasks` | Lista las tareas |
 | GET | `/api/tasks/:id` | Obtiene una tarea |
-| POST | `/api/tasks` | Crea una tarea (`title`, `description`) |
-| PATCH | `/api/tasks/:id` | Modifica `title`, `description` o `completed` |
+| POST | `/api/tasks` | Crea una tarea (`title`, `description`, `priority`, `dueDate`) |
+| PATCH | `/api/tasks/:id` | Modifica `title`, `description`, `priority`, `dueDate` o `completed` |
 | DELETE | `/api/tasks/:id` | Elimina una tarea |
+
+`priority` acepta `baja`, `media` o `alta`; si no se envía, se guarda `media`. `dueDate` es opcional y usa el formato `AAAA-MM-DD`; para quitar la fecha, envía `null` en el PATCH.
 
 ## Pruebas
 

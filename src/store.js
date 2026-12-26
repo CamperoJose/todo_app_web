@@ -2,6 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
+// Valores para las tareas guardadas antes de que existieran estos campos.
+const DEFAULTS = { priority: 'media', dueDate: null };
+
 export class TaskStore {
   #file;
   #tasks = [];
@@ -13,7 +16,8 @@ export class TaskStore {
 
   async load() {
     try {
-      this.#tasks = JSON.parse(await readFile(this.#file, 'utf8'));
+      const saved = JSON.parse(await readFile(this.#file, 'utf8'));
+      this.#tasks = saved.map((task) => ({ ...DEFAULTS, ...task }));
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
       this.#tasks = [];
@@ -29,12 +33,14 @@ export class TaskStore {
     return this.#tasks.find((task) => task.id === id);
   }
 
-  async create({ title, description = '' }) {
+  async create({ title, description = '', priority = DEFAULTS.priority, dueDate = DEFAULTS.dueDate }) {
     const now = new Date().toISOString();
     const task = {
       id: randomUUID(),
       title,
       description,
+      priority,
+      dueDate,
       completed: false,
       createdAt: now,
       updatedAt: now,
