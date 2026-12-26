@@ -1,11 +1,14 @@
 import { Router } from 'express';
-import { validateTask } from '../validation.js';
+import { filterTasks } from '../search.js';
+import { validateFilters, validateTask } from '../validation.js';
 
 export function tasksRouter(store) {
   const router = Router();
 
   router.get('/', (req, res) => {
-    res.json(store.list());
+    const { error, values } = validateFilters(req.query);
+    if (error) return res.status(400).json({ error });
+    res.json(filterTasks(store.list(), values));
   });
 
   router.get('/:id', (req, res) => {

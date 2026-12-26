@@ -1,5 +1,16 @@
 const TITLE_MAX = 120;
 const DESCRIPTION_MAX = 500;
+const STATUSES = ['pending', 'completed'];
+
+export function validateFilters({ search, status }) {
+  if (search !== undefined && typeof search !== 'string') {
+    return { error: 'La búsqueda debe ser un solo texto' };
+  }
+  if (status !== undefined && !STATUSES.includes(status)) {
+    return { error: 'El estado debe ser pending o completed' };
+  }
+  return { values: { search, status } };
+}
 
 // Devuelve los campos permitidos ya normalizados, o un mensaje de error.
 export function validateTask(body, { partial = false } = {}) {

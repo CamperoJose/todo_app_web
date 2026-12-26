@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
+import { buildQuery, emptyMessage } from '../public/filters.js';
 import { createApp } from '../src/app.js';
 import { TaskStore } from '../src/store.js';
 
@@ -80,4 +81,77 @@ test('elimina una tarea', async () => {
 test('responde 404 si la tarea no existe', async () => {
   assert.equal((await send('PATCH', '/no-existe', { completed: true })).status, 404);
   assert.equal((await send('DELETE', '/no-existe')).status, 404);
+});
+
+async function titles(query) {
+  const response = await fetch(url + query);
+  assert.equal(response.status, 200);
+  return (await response.json()).map((task) => task.title);
+}
+
+async function createSamples() {
+  await send('POST', '', { title: 'Reunión semanal', description: 'Llevar el informe' });
+  await send('POST', '', { title: 'Enviar INFORME' });
+  const paid = await (await send('POST', '', { title: 'Pagar 50% & cerrar informe' })).json();
+  await send('PATCH', `/${paid.id}`, { completed: true });
+}
+
+test('sin filtros devuelve todas las tareas', async () => {
+  await createSamples();
+  assert.equal((await titles('')).length, 3);
+});
+
+test('busca en título y descripción sin distinguir mayúsculas ni tildes', async () => {
+  await createSamples();
+  assert.deepEqual(await titles('?search=reunion'), ['Reunión semanal']);
+  assert.deepEqual(await titles('?search=LLEVAR'), ['Reunión semanal']);
+  assert.deepEqual(await titles('?search=inexistente'), []);
+});
+
+test('busca textos con caracteres especiales', async () => {
+  await createSamples();
+  const query = buildQuery({ search: '50% &', status: '' });
+  assert.deepEqual(await titles(query), ['Pagar 50% & cerrar informe']);
+});
+
+test('filtra por estado y lo combina con la búsqueda', async () => {
+  await createSamples();
+  assert.equal((await titles('?status=pending')).length, 2);
+  assert.deepEqual(await titles('?status=completed'), ['Pagar 50% & cerrar informe']);
+  assert.deepEqual(await titles('?search=informe&status=pending'), [
+    'Reunión semanal',
+    'Enviar INFORME',
+  ]);
+});
+
+test('una tarea completada sale del filtro de pendientes', async () => {
+  const task = await (await send('POST', '', { title: 'Leer' })).json();
+  assert.deepEqual(await titles('?status=pending'), ['Leer']);
+
+  await send('PATCH', `/${task.id}`, { completed: true });
+  assert.deepEqual(await titles('?status=pending'), []);
+});
+
+test('rechaza filtros no válidos', async () => {
+  for (const query of ['?status=otro', '?status=', '?search=a&search=b']) {
+    const response = await fetch(url + query);
+    assert.equal(response.status, 400);
+    assert.ok((await response.json()).error);
+  }
+});
+
+test('distingue la lista vacía de la búsqueda sin resultados', () => {
+  assert.equal(emptyMessage(0, 0), 'No tienes tareas. Agrega la primera.');
+  assert.equal(emptyMessage(0, 3), 'No se encontraron tareas.');
+  assert.equal(emptyMessage(2, 3), null);
+});
+
+test('sin búsqueda ni estado no envía parámetros', () => {
+  assert.equal(buildQuery({ search: '  ', status: '' }), '');
+});
+
+test('al borrar la búsqueda y elegir Todas vuelve la lista completa', async () => {
+  await createSamples();
+  assert.equal((await titles(buildQuery({ search: 'reunion', status: 'pending' }))).length, 1);
+  assert.equal((await titles(buildQuery({ search: '', status: '' }))).length, 3);
 });

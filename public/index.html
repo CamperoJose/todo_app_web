@@ -21,9 +21,24 @@
         <button type="submit">Agregar tarea</button>
       </form>
 
+      <div class="filters" role="search">
+        <div>
+          <label for="search">Buscar tareas</label>
+          <input id="search" type="search" placeholder="Título o descripción" />
+        </div>
+        <div>
+          <label for="status">Estado</label>
+          <select id="status">
+            <option value="">Todas</option>
+            <option value="pending">Pendientes</option>
+            <option value="completed">Completadas</option>
+          </select>
+        </div>
+      </div>
+
       <p id="message" role="alert" hidden></p>
       <ul id="task-list"></ul>
-      <p id="empty" hidden>No tienes tareas. Agrega la primera.</p>
+      <p id="empty" aria-live="polite" hidden></p>
     </main>
 
     <template id="task-template">
