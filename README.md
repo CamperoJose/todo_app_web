@@ -24,11 +24,13 @@ La aplicación queda disponible en http://localhost:3000.
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/api/tasks` | Lista las tareas |
+| GET | `/api/tasks` | Lista las tareas. Acepta `search` y `status` |
 | GET | `/api/tasks/:id` | Obtiene una tarea |
 | POST | `/api/tasks` | Crea una tarea (`title`, `description`) |
 | PATCH | `/api/tasks/:id` | Modifica `title`, `description` o `completed` |
 | DELETE | `/api/tasks/:id` | Elimina una tarea |
+
+`search` busca en el título y la descripción, sin distinguir mayúsculas ni tildes. `status` acepta `pending` o `completed`. Se pueden combinar: `/api/tasks?search=informe&status=pending`.
 
 ## Pruebas
 

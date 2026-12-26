@@ -45,12 +45,21 @@ form {
   border-radius: 8px;
 }
 
-form label {
+form label,
+.filters label {
   font-size: 14px;
   font-weight: 600;
 }
 
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
 input:not([type='checkbox']),
+select,
 textarea {
   width: 100%;
   padding: 10px 12px;
