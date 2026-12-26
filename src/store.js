@@ -29,12 +29,14 @@ export class TaskStore {
     return this.#tasks.find((task) => task.id === id);
   }
 
-  async create({ title, description = '' }) {
+  async create({ title, description = '', prioridad, dueDate }) {
     const now = new Date().toISOString();
     const task = {
       id: randomUUID(),
       title,
       description,
+      prioridad,
+      dueDate,
       completed: false,
       createdAt: now,
       updatedAt: now,

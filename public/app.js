@@ -43,6 +43,10 @@ function renderTask(task) {
   const remove = item.querySelector('.task-delete');
 
   item.classList.toggle('completed', task.completed);
+  item.classList.add(`prioridad-${task.prioridad.toString()}`);
+  if (new Date(task.dueDate) < new Date()) {
+    item.classList.add('atrasada');
+  }
   item.querySelector('.task-title').textContent = task.title;
   item.querySelector('.task-description').textContent = task.description;
   check.checked = task.completed;
