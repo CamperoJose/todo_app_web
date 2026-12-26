@@ -149,3 +149,9 @@ test('distingue la lista vacía de la búsqueda sin resultados', () => {
 test('sin búsqueda ni estado no envía parámetros', () => {
   assert.equal(buildQuery({ search: '  ', status: '' }), '');
 });
+
+test('al borrar la búsqueda y elegir Todas vuelve la lista completa', async () => {
+  await createSamples();
+  assert.equal((await titles(buildQuery({ search: 'reunion', status: 'pending' }))).length, 1);
+  assert.equal((await titles(buildQuery({ search: '', status: '' }))).length, 3);
+});
