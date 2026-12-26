@@ -22,6 +22,7 @@ Node.js 20.11 o superior, módulos ES y Express 5. El frontend es HTML, CSS y Ja
 - `src/app.js`: arma la aplicación de Express. `createApp(store)` recibe el almacén, y así las pruebas usan uno propio.
 - `src/routes/tasks.js`: rutas de `/api/tasks`. Solo traduce entre HTTP y el almacén.
 - `src/validation.js`: valida y normaliza el cuerpo de las peticiones. Devuelve `{ values }` o `{ error }`.
+- `src/search.js`: filtra las tareas por texto y estado.
 - `src/store.js`: `TaskStore` mantiene las tareas en memoria y las guarda en un archivo JSON. Las escrituras van en cola y pasan por un archivo temporal.
 - `public/`: interfaz web. `app.js` consume la API y dibuja la lista.
 - `test/`: pruebas con `node:test` que levantan la aplicación en un puerto libre.
