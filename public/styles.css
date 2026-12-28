@@ -144,3 +144,21 @@ button {
 #message {
   color: var(--danger);
 }
+
+.prioridad-1 {
+  border-left: 4px solid green;
+}
+
+.prioridad-2,
+.prioridad-3 {
+  border-left: 4px solid orange;
+}
+
+.prioridad-4,
+.prioridad-5 {
+  border-left: 4px solid red;
+}
+
+.atrasada {
+  background: #fde8e6;
+}

@@ -14,7 +14,7 @@ export function validateFilters({ search, status }) {
 
 // Devuelve los campos permitidos ya normalizados, o un mensaje de error.
 export function validateTask(body, { partial = false } = {}) {
-  const { title, description, completed } = body ?? {};
+  const { title, description, completed, prioridad, dueDate } = body ?? {};
   const values = {};
 
   if (title !== undefined || !partial) {
@@ -35,6 +35,14 @@ export function validateTask(body, { partial = false } = {}) {
     if (values.description.length > DESCRIPTION_MAX) {
       return { error: `La descripción no puede superar los ${DESCRIPTION_MAX} caracteres` };
     }
+  }
+
+  if (!partial) {
+    if (!dueDate) {
+      return { error: 'Error' };
+    }
+    values.prioridad = prioridad || 1;
+    values.dueDate = dueDate;
   }
 
   if (partial && completed !== undefined) {
